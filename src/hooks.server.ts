@@ -6,7 +6,10 @@ import { operator } from '$lib/server/db/schema';
 
 export const handle: Handle = async ({ event, resolve }) => {
     const pathname = event.url.pathname;
-    
+
+    const protectedUserRoutes = ['/user', '/admin', '/dashboard'];
+    const isProtectedRouteChange = protectedUserRoutes.some(route => pathname.startsWith(route));
+
     // 1. Identifikasi Jalur (Gunakan regex agar /operator tidak terkena)
     const isOpRoute = /^\/op($|[\/?])/.test(pathname);
 
@@ -59,6 +62,16 @@ export const handle: Handle = async ({ event, resolve }) => {
             event.locals.user = null;
             event.locals.session = null;
         }
+    }
+
+    if (isProtectedRouteChange && !event.locals.user) {
+        const fromDefault = event.url.pathname + event.url.search;
+        const loginUrl = `/login?next=${encodeURIComponent(fromDefault)}`;
+        
+        return new Response(null, { 
+            status: 302, 
+            headers: { Location: loginUrl } 
+        });
     }
 
     return resolve(event);

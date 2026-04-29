@@ -8,7 +8,7 @@ import type { Actions } from './$types';
 export const load = async ({ params, locals }) => {
     //const unit = await db.select().from(aset).where(eq(aset.id, params.id)).get();
     const unit = await db.query.aset.findFirst({
-        where: eq(aset.id, params.id),
+        where: eq(aset.id, Number(params.id)),
         with: {
             penggunaan: true,
             pemeliharaan: true,
@@ -39,6 +39,35 @@ export const load = async ({ params, locals }) => {
 };
 
 export const actions: Actions = {
+    updateUnit: async ({ request, locals }) => {
+        if (!locals.user) {
+            return fail(403, { error: 'Akses ditolak' });
+        }
+
+        const data = await request.formData();
+        const id = data.get('id');
+        const nama = data.get('nama');
+        const merk = data.get('merk');
+        const tahunPerolehan = data.get('tahunPerolehan');
+        const nup = data.get('nup');
+        const kondisi = data.get('kondisi');
+
+        if (!id || !nama) {
+            return fail(400, {
+                message: 'Data tidak lengkap. Nama unit wajib diisi.'
+            });
+        }
+        await db.update(aset)
+            .set({
+                nama: String(nama),
+                merk: String(merk),
+                tahunPerolehan: Number(tahunPerolehan),
+                nup: String(nup),
+                kondisi: String(kondisi)
+            }).where(eq(aset.id, Number(id)))
+            .execute();
+        return { success: true };
+    },
     createOperator: async ({ request, params }) => {
         console.log("Create operator action triggered for unit ID: ", params.id);
         const formData = await request.formData();

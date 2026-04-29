@@ -13,10 +13,27 @@
 	let showAddOperator = $state(false);
 	let loading = $state(false);
 
+	let showEditUnitModal = $state(false);
+	let editUnitDialog: HTMLDialogElement | null = $state(null);
+
 	let penggunaanDialog: HTMLDialogElement | null = $state(null);
 	let bbmDialog: HTMLDialogElement | null = $state(null);
 	let serviceDialog: HTMLDialogElement | null = $state(null);
 	let addOperatorDialog: HTMLDialogElement | null = $state(null);
+
+	let dataEditUnit = $state({
+		nama: data.unit?.nama || '',
+		merk: data.unit?.merk || '',
+		tahunPerolehan: data.unit?.tahunPerolehan || '',
+		nup: data.unit?.nup || '',
+		kondisi: data.unit?.kondisi || 'baik'
+	});
+
+	$effect(() => {
+		// Tambahkan ke effect yang sudah ada
+		if (showEditUnitModal) editUnitDialog.showModal();
+		else editUnitDialog?.close();
+	});
 
 	let dataPenggunaan = $state({
 		pengguna: '',
@@ -65,6 +82,13 @@
 	<div class="me-2 text-xs font-thin uppercase">tahun-nup</div>
 	{data?.unit?.tahunPerolehan} - {data?.unit?.nup}
 	<span class="ms-3 text-base">{data.unit?.merk}</span>
+	{#if data.user}
+        <button 
+            onclick={() => (showEditUnitModal = true)} 
+            class="btn btn-sm btn-ghost border-base-300">
+            Edit Unit
+        </button>
+    {/if}
 </div>
 <h2 class="text-3xl">{data?.unit?.nama}</h2>
 
@@ -411,11 +435,17 @@
 			</fieldset>
 			<fieldset class="fieldset">
 				<legend class="fieldset-legend">Jenis Pekerjaan</legend>
-				<label><input type="checkbox" name="jenisPekerjaan" class="checkbox" value="kelistrikan">
-				Kelistrikan</label>
-				<label><input type="checkbox" name="jenisPekerjaan" class="checkbox" value="mesin" /> Mesin Penggerak</label>
-		
-				<label><input type="checkbox" name="jenisPekerjaan" class="checkbox" value="pneumatik" /> Pneumatik</label>
+				<label
+					><input type="checkbox" name="jenisPekerjaan" class="checkbox" value="kelistrikan" />
+					Kelistrikan</label
+				>
+				<label
+					><input type="checkbox" name="jenisPekerjaan" class="checkbox" value="mesin" /> Mesin Penggerak</label
+				>
+
+				<label
+					><input type="checkbox" name="jenisPekerjaan" class="checkbox" value="pneumatik" /> Pneumatik</label
+				>
 			</fieldset>
 			<fieldset class="fieldset">
 				<legend class="fieldset-legend">Deskripsi</legend>
@@ -490,6 +520,88 @@
 					Batal
 				</button>
 				<button type="submit" class="btn btn-primary">Simpan</button>
+			</div>
+		</form>
+	</dialog>
+
+	<dialog
+		id="dlg-edit-unit"
+		bind:this={editUnitDialog}
+		onclose={() => (showEditUnitModal = false)}
+		class="modal"
+	>
+		<form
+			method="POST"
+			action="?/updateUnit"
+			class="modal-box"
+			use:enhance={() => {
+				loading = true;
+				return async ({ result, update }) => {
+					loading = false;
+					if (result.type === 'success') {
+						showEditUnitModal = false;
+					}
+					await update();
+				};
+			}}
+		>
+			<input type="hidden" name="id" value={data.unit.id} />
+
+			<div class="mb-6 flex items-center justify-between">
+				<h3 class="text-lg font-bold">Edit Detail Alat Berat</h3>
+				<button
+					type="button"
+					onclick={() => (showEditUnitModal = false)}
+					class="btn btn-circle btn-ghost btn-sm"><X size={20} /></button
+				>
+			</div>
+
+			<fieldset class="fieldset">
+				<legend class="fieldset-legend">Nama Alat</legend>
+				<input
+					type="text"
+					name="nama"
+					bind:value={dataEditUnit.nama}
+					class="input w-full"
+					required
+				/>
+			</fieldset>
+
+			<div class="grid grid-cols-2 gap-4">
+				<fieldset class="fieldset">
+					<legend class="fieldset-legend">Merk</legend>
+					<input type="text" name="merk" bind:value={dataEditUnit.merk} class="input w-full" />
+				</fieldset>
+				<fieldset class="fieldset">
+					<legend class="fieldset-legend">Tahun Perolehan</legend>
+					<input
+						type="number"
+						name="tahunPerolehan"
+						bind:value={dataEditUnit.tahunPerolehan}
+						class="input w-full"
+					/>
+				</fieldset>
+			</div>
+
+			<fieldset class="fieldset">
+				<legend class="fieldset-legend">NUP (Nomor Urut Pendaftaran)</legend>
+				<input type="text" name="nup" bind:value={dataEditUnit.nup} class="input w-full" />
+			</fieldset>
+
+			<fieldset class="fieldset">
+				<legend class="fieldset-legend">Kondisi</legend>
+				<select name="kondisi" bind:value={dataEditUnit.kondisi} class="select w-full">
+					<option value="baik">Baik</option>
+					<option value="rusak_ringan">Rusak Ringan</option>
+					<option value="rusak_berat">Rusak Berat</option>
+				</select>
+			</fieldset>
+
+			<div class="modal-action">
+				<button type="button" class="btn" onclick={() => (showEditUnitModal = false)}>Batal</button>
+				<button type="submit" class="btn btn-primary" disabled={loading}>
+					{loading ? 'Menyimpan...' : 'Update Data'}
+				</button>
 			</div>
 		</form>
 	</dialog>
