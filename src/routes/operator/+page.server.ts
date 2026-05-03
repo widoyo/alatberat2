@@ -1,7 +1,7 @@
 import { operator } from "$lib/server/db/schema";
 import type { PageServerLoad } from './$types'; 
 import { db } from '$lib/server/db'; 
-import { desc, isNull } from 'drizzle-orm';
+import { sql, isNull } from 'drizzle-orm';
 
 
 export const load: PageServerLoad = async () => { 
@@ -9,6 +9,13 @@ export const load: PageServerLoad = async () => {
 
         const allOperator = await db.query.operator.findMany({
             where: isNull(operator.deletedAt),
+            orderBy: operator.nama,
+            extras: {
+                lastActive: sql<string>`(
+                    SELECT MAX(waktu_mulai) FROM aktifitas_alat
+                    WHERE operator_id = ${operator.id}
+                )`.as('last_active')
+            }
         });
 
         return {

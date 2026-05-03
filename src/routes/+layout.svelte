@@ -7,7 +7,7 @@
 </script>
 
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
-<NavBar data={data} />
-<div class="container mx-auto p-4">
+<!-- <NavBar data={data} /> -->
+<div class="container mx-auto p-0">
 {@render children()}
 </div>

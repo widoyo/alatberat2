@@ -71,36 +71,65 @@
 <div class="op-container">
 	{console.log('Render op page with data: ', data)}
 	{#if !data.authenticated}
-		<form method="POST" action="?/login" use:enhance bind:this={formElement} class="pin-wrapper">
-			<input type="hidden" name="pin" value={fullPin} />
-			<div class="login-header">
-				<h3>Input PIN Operator</h3>
+<!-- Container Full Screen dengan Gradasi Datar -->
+    <div class="min-h-screen flex items-center justify-center bg-[linear-gradient(180deg,#003366_50%,#FFBE00_50%)] p-4">
+        <div class="flex flex-col items-center w-full max-w-sm">
+		<img src="/excavator.svg" alt="Excavator Icon" class="
+                /* Responsivitas Ukuran */
+                w-1/2         /* Default (Mobile): Setengah lebar container max-w-sm */
+                sm:w-3/5      /* Layar Small: Sedikit lebih besar */
+                md:w-full     /* Layar Medium ke atas: Penuhi lebar form (max-w-sm) */
+                
+                /* Menjaga Proporsi */
+                h-auto        /* Tinggi otomatis menyesuaikan lebar */
+                
+                /* Margin & Styling (Tetap) */
+                mb-8"
+/>
+        <form 
+            method="POST" 
+            action="?/login" 
+            use:enhance 
+            bind:this={formElement} 
+            class="w-full max-w-sm bg-white border-[6px] rounded-xl border-black p-8 shadow-[16px_16px_0px_0px_#000] space-y-6"
+        >
+            <input type="hidden" name="pin" value={fullPin} />
+            
+            <div class="text-center">
+                <h3 class="text-2xl font-black uppercase tracking-tight">PIN OPERATOR</h3>
 
-				{#if form?.message}
-					<p class="error-msg">{form.message}</p>
-				{/if}
-			</div>
-			<div class="pin-container">
-				{#each pin as _, i}
-					<input
-						type="text"
-						inputmode="numeric"
-						maxlength="1"
-						bind:value={pin[i]}
-						bind:this={inputs[i]}
-						oninput={(e) => handleChange(e, i)}
-						onkeydown={(e) => handleKeyDown(e, i)}
-						onpaste={handlePaste}
-						autocomplete="one-time-code"
-						class:input-error={form?.message}
-					/>
-				{/each}
-			</div>
+                {#if form?.message}
+                    <p class="error-msg mt-4">{form.message}</p>
+                {/if}
+            </div>
 
-			<noscript>
-				<button type="submit">Login</button>
-			</noscript>
-		</form>
+            <div class="pin-container flex gap-3 justify-center">
+                {#each pin as _, i}
+                    <input
+                        type="text"
+                        inputmode="numeric"
+                        maxlength="1"
+                        bind:value={pin[i]}
+                        bind:this={inputs[i]}
+                        oninput={(e) => handleChange(e, i)}
+                        onkeydown={(e) => handleKeyDown(e, i)}
+                        onpaste={handlePaste}
+                        autocomplete="one-time-code"
+                        class="w-14 h-20 text-center text-4xl font-black border-4 border-black focus:bg-yellow-50 focus:outline-none transition-all tabular-nums
+                        {form?.message ? 'border-red-600 animate-bounce' : 'border-black'}"
+                        style="-webkit-text-security: disc;"
+                    />
+                {/each}
+            </div>
+            
+            <p class="text-center text-xs font-bold opacity-40 uppercase tracking-widest">Sistem Monitoring Alat Berat</p>
+
+            <noscript>
+                <button type="submit" class="btn btn-block btn-neutral">Login</button>
+            </noscript>
+        </form>
+		</div>
+    </div>
 	{:else}
 		<header>
 			<div class="flex flex-col items-center gap-4">
@@ -225,7 +254,7 @@
 		text-align: center;
 		font-size: 28px;
 		border: 2px solid #ddd;
-		border-radius: 12px;
+		border-radius: 8px;
 		outline: none;
 		transition: all 0.2s ease;
 		-webkit-text-security: disc; /* Bullet display */

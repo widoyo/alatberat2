@@ -57,3 +57,15 @@ export function hitungSelisihHari(start: number, end: number): number {
     // 86400 adalah jumlah detik dalam 1 hari
     return Math.floor(diffInSeconds / 86400);
 }
+
+/**
+ * 
+ * @param timestamp 
+ * @returns Date object
+ */
+export function getMonthYear(timestamp: number): number {
+    const s = timestamp > 100_000_000_000 ? timestamp / 1000 : timestamp;
+    const d = new Date(s);
+    // Mengembalikan objek baru dengan tanggal 1, bulan, dan tahun yang sama
+    return new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+}

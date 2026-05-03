@@ -9,6 +9,7 @@ export const users = sqliteTable("users", {
 	role: text().notNull(),
 	hp: text(),
 	unitOrgId: integer("unit_org_id"),
+	lastLogin: integer("last_login", { mode: 'timestamp' }),
 });
 
 export const session = sqliteTable("session", {
@@ -130,7 +131,7 @@ export const kendalaAset = sqliteTable("kendala_aset", {
 	deskripsi: text("deskripsi").notNull(),
 	operatorId: integer("operator_id").references(() => operator.id).notNull(),
 	createdAt: integer("created_at").default(sql`(strftime('%s', 'now'))`),
-	//createdBy: integer("created_by").references(() => users.id),
+	createdBy: integer("created_by").references(() => users.id),
 	deletedAt: integer("deleted_at"),
 },
 (table) => [
@@ -220,23 +221,6 @@ export const operator = sqliteTable("operator", {
 	index("idx_operator_deleted").on(table.deletedAt),
 ]);
 
-
-
-export const jadwalPemeliharaan = sqliteTable("jadwal_pemeliharaan", {
-	id: integer().primaryKey({ autoIncrement: true }),
-	asetId: integer("aset_id").references(() => aset.id),
-	tanggalJadwal: integer("tanggal_jadwal").notNull(),
-	jenisPemeliharaan: text("jenis_pemeliharaan").notNull(),
-	catatan: text(),
-	createdAt: integer("created_at").default(sql`(strftime('%s', 'now'))`),
-	createdBy: integer("created_by").references(() => users.id),
-	deletedAt: integer("deleted_at"),
-},
-(table) => [
-	index("idx_tanggal_jadwal").on(table.tanggalJadwal),
-	index("idx_aset_id_jadwal").on(table.asetId),
-	index("idx_jadwal_pemeliharaan_deleted").on(table.deletedAt),
-]);
 
 
 export const dokumentasiAset = sqliteTable("dokumentasi_aset", {

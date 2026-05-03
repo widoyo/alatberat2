@@ -31,7 +31,7 @@ export const load: PageServerLoad = async ({ url }) => {
     });
 
     return {
-        penggunaanAset: penggunaanAsetList,
+        operasionalAset: penggunaanAsetList,
         filterTanggal: tanggalParam // Kirim balik ke UI untuk label informasi
     };
 };

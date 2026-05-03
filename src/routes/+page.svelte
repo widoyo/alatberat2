@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { toLocalId } from '$lib/utils';
+	let section2 = $state(null);
+
 	let { data } = $props();
 
 	// State dasar menggunakan Svelte 5 Runes
@@ -41,7 +43,79 @@
 	function keBulanIni() {
 		viewDate = new Date();
 	}
+
+	function handleScroll(e) {
+        e.preventDefault();
+        const target = document.getElementById('section2');
+        target?.scrollIntoView({ behavior: 'smooth' });
+    }
 </script>
+
+<!-- Desktop: Biru Atas, Mango Bawah (Datar) -->
+<div class="hero min-h-screen border-b-[10px] border-black bg-[linear-gradient(180deg,#003366_50%,#FFBE00_50%)]">
+    
+    <div class="hero-content text-center">
+        <!-- Konten tetap sama -->
+        <div class="max-w-4xl bg-base-100/10 rounded-xl backdrop-blur-md  p-8 md:p-16">
+            
+            <img src="/excavator.svg" alt="Excavator" class="w-48 md:w-80 mx-auto mb-6 drop-shadow-[8px_8px_0px_#000]" />
+            
+            <h1 class="text-6xl md:text-9xl font-black uppercase text-white [text-shadow:4px_4px_0px_#000]">
+                Mantab
+            </h1>
+            
+            <p class="py-6 text-black font-light tracking-[0.4em] md:tracking-[0.8em] uppercase text-sm md:text-xl">
+                Sisfo Monitoring Alat Berat
+            </p>
+
+            <a href="#section2"
+			onclick={handleScroll}
+                class="btn btn-lg bg-[#FFBE00] rounded-xl px-6 hover:bg-yellow-400 border-4 border-black text-black font-black rounded-none shadow-[6px_6px_0px_0px_#000] active:shadow-none active:translate-x-1 active:translate-y-1 transition-all uppercase"
+            >
+                lanjut...
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- SECTION 2: CARDS (daisyUI Card) -->
+<div id="section2" class="min-h-screen bg-base-200 p-8 md:p-16">
+    <div class="mb-12">
+        <h2 class="text-4xl font-black uppercase border-l-8 border-[#003366] pl-4">Monitoring Aset (Alat Berat)</h2>
+    </div>
+
+    <!-- Responsive Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        
+        {#each ['Alat Berat', 'Roda 4', 'Roda 2-3'] as _, i}
+        <div class="card bg-{['primary','secondary','accent'][i]}-content border-4 border-black rounded-xl shadow-[8px_8px_0px_0px_#000] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all">
+            <figure class="px-4 pt-4">
+                <div class="rounded w-full aspect-video flex items-center justify-center">
+                    <span class="font-bold text-4xl">{_}</span>
+                </div>
+            </figure>
+            
+            <div class="card-body">
+                <div class="card-actions justify-end mt-4">
+                    <a href="/alatberat" class="btn btn-neutral border-2 border-black rounded-xl w-full font-bold uppercase">
+                        Detail Alat
+					</a>
+                </div>
+            </div>
+        </div>
+        {/each}
+
+    </div>
+</div>
+
+<style>
+    :global(html) {
+        scroll-snap-type: y proximity;
+    }
+    .hero, #section2 {
+        scroll-snap-align: start;
+    }
+</style>
 
 <div class="mb-6 text-center">
 	<h1 class="text-2xl font-bold">Home</h1>

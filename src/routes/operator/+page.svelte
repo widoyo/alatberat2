@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { page } from '$app/state';
     let { data } = $props();
 	import ArrowCounterClockwise from 'phosphor-svelte/lib/ArrowCounterClockwise';
+    const user = $derived(page.data.user);
 </script>
 <h1 class="text-2xl font-bold mb-4">Operator Alat Berat</h1>
 <div class="w-full rounded-box border border-base-200 bg-base-100 shadow-md overflow-hidden">
@@ -22,15 +24,15 @@
                 </div>
 
                 <div class="flex items-center text-sm md:text-base">
-                    <span class="md:hidden opacity-50 mr-2 text-xs uppercase font-bold">WA:</span>
-                    {operator.whatsapp}
+                    <span class="md:hidden opacity-50 mr-2 text-xs">WhatsApp:</span>
+                    {#if user}{operator.whatsapp}{:else}****{/if}
                 </div>
 
                 <div class="flex items-center text-sm">
-                    <span class="md:hidden opacity-50 mr-2 text-xs uppercase font-bold">PIN:</span>
+                    <span class="md:hidden opacity-50 mr-2 text-xs">PIN:</span>
                     <div class="flex items-center gap-2 bg-base-200 md:bg-transparent px-2 py-1 md:p-0 rounded">
-                        {operator.token} 
-                        <ArrowCounterClockwise size={14} class="opacity-50" />
+                        {#if user }{operator.token} <ArrowCounterClockwise size={14} class="opacity-50" />{:else}****{/if}
+                        
                     </div>
                 </div>
 
